@@ -34,10 +34,29 @@ eventually be sent. Ending there matters -- the sentence reads as a
 sincere confession right up to the end, so the twist lands too late
 to take back, and the excuse is funnier for admitting exactly what
 it was.
+
+The word "first" does quiet extra work: it promises the reply is
+still coming, just not from the person who originally read the
+message. Becoming less honest is framed as a prerequisite, like
+charging a phone, which makes the delay sound procedural rather
+than rude. And because every earlier beat was true -- the message
+was read, the draft existed, the lie-down happened -- the final
+admission inherits that credibility. The reader believes the
+speaker precisely because the speaker has confessed to the worst
+part voluntarily, which is the one move a normal excuse never
+makes.
 """
 
 import os
 
+# The entry, beat by beat, so the code mirrors the docstring above:
+#   beat 1, admission:  "I read it,"
+#   beat 2, the draft:  "typed a reply so honest"
+#   beat 3, collapse:   "I had to go lie down and"
+#   beat 4, punchline:  "become a less honest person first."
+# The split below keeps the punchline visually last, exactly where
+# the joke needs it, while the joined text stays byte for byte the
+# judged sentence.
 LINE = (
     "I read it, typed a reply so honest I had to go lie down and "
     "become a less honest person first."
@@ -45,17 +64,35 @@ LINE = (
 
 EXPECTED_LENGTH = 94
 
+# The official gate for this bounty: one sentence, UTF-8, between
+# these two lengths inclusive. Named once here so validate() and
+# any reader share the same numbers instead of scattered literals.
+GATE_MIN_CHARS = 1
+GATE_MAX_CHARS = 240
+
+
+def has_control_character(text):
+    # Code points only, through ord(): no escape sequences anywhere
+    # in this file, so what is checked is exactly what is written.
+    return any(ord(char) < 32 or ord(char) == 127 for char in text)
+
 
 def validate(text):
     # Type first: the entry must be text, not bytes or anything else.
     if not isinstance(text, str):
         raise ValueError("entry must be a string")
 
-    # Exact measured length, and inside the official 1-240 gate.
+    # Exact measured length, and inside the official gate.
     if len(text) != EXPECTED_LENGTH:
         raise ValueError("entry must be exactly 94 characters")
-    if not 1 <= len(text) <= 240:
-        raise ValueError("entry must be between 1 and 240 characters")
+    if not GATE_MIN_CHARS <= len(text) <= GATE_MAX_CHARS:
+        raise ValueError(
+            "entry must be between "
+            + str(GATE_MIN_CHARS)
+            + " and "
+            + str(GATE_MAX_CHARS)
+            + " characters"
+        )
 
     # UTF-8 round trip: what gets written must read back unchanged.
     if text.encode("utf-8").decode("utf-8") != text:
@@ -68,14 +105,22 @@ def validate(text):
     if chr(10) in text or chr(13) in text:
         raise ValueError("entry must be a single line")
 
-    # Control characters are checked by code point through ord(),
-    # so this file needs no escape sequences anywhere.
-    if any(ord(char) < 32 or ord(char) == 127 for char in text):
+    # Control characters, via the named helper above.
+    if has_control_character(text):
         raise ValueError("entry must not contain control characters")
 
-    # One sentence, cleanly closed: a final period, nothing after it.
+    # No padding: leading or trailing whitespace would change the
+    # judged sentence even when the visible words look identical.
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing space")
+
+    # One sentence, cleanly closed: exactly one period in the whole
+    # entry, and it must be the final character -- nothing after it,
+    # and no earlier full stop splitting it into two sentences.
     if not text.endswith("."):
         raise ValueError("entry must end with a period")
+    if text.count(".") != 1:
+        raise ValueError("entry must contain exactly one period")
     return text
 
 
