@@ -1,64 +1,79 @@
-"""Left on read, one sentence: the funniest excuse.
+"""Left on read, one sentence: the funniest excuse, grace revision.
 
-The joke is built in three beats, each one raising the stakes of the
-beat before it.
+This revision replaces a busier excuse with a shorter, cleaner one
+built from four beats that keep escalating while staying believable
+underneath. The whole joke is a confession that keeps getting worse
+the more honestly it is told, which is exactly why it works as an
+excuse for silence.
 
-Beat one is the physical trap: the message was read while nail
-polish was still wet, so typing was genuinely impossible. That is
-small, concrete, and believable -- anyone can picture the helpless
-hands, and the excuse starts out sounding completely honest.
+Beat one is the plain admission: I read it. There is no denial, no
+claim that the message never arrived, and no hiding behind a dead
+phone or bad signal. Starting with the truth makes the speaker sound
+sincere, and it sets up the expectation that a normal apology is
+coming.
 
-Beat two reframes that trap in legal language: the thumbs were not
-merely dry again, they were legal again. The odd, official-sounding
-word choice quietly upgrades a grooming mishap into something that
-sounds like it needed permission, which primes the reader for the
-escalation without giving it away.
+Beat two raises the problem: a reply was actually typed, but it was
+so honest that sending it became impossible. The delay was not
+laziness or indifference -- the draft itself was the obstacle. That
+turn is funny because it flips the usual excuse inside out: the
+sender was not avoiding the conversation, they were stopped by
+having said too much, too truthfully, in the first attempt.
 
-Beat three is the backstory-and-witness escalation, and it is where
-the punchline lands. By the time replying was possible, the delay
-itself had become the problem: a plain answer would no longer do,
-because the silence now needed a backstory to explain it and a
-witness to vouch for it. Saving that absurd requirement for the
-very last words is deliberate -- the sentence reads as a sincere
-apology right up until the final phrase, so the twist arrives too
-late to take back and the whole excuse collapses into comedy.
+Beat three is the physical comedy: the honesty was apparently so
+severe that the only remedy was to go lie down. Treating a drafted
+message like a fainting spell gives the sentence a small, vivid,
+very human image, and it buys the delay a believable shape -- time
+genuinely passed while nothing was sent.
+
+Beat four is the punchline, saved for the final words: before any
+reply could go out, the speaker first had to become a less honest
+person. That last phrase reframes everything before it. The silence
+was not recovery time, it was a character downgrade, undertaken on
+purpose so that a safer, smaller version of the truth could
+eventually be sent. Ending there matters -- the sentence reads as a
+sincere confession right up to the end, so the twist lands too late
+to take back, and the excuse is funnier for admitting exactly what
+it was.
 """
 
 import os
 
 LINE = (
-    "Sorry, I read it with wet nail polish, and by the time my thumbs "
-    "were legal again the reply needed a backstory and a witness."
+    "I read it, typed a reply so honest I had to go lie down and "
+    "become a less honest person first."
 )
 
-EXPECTED_LENGTH = 125
+EXPECTED_LENGTH = 94
 
 
 def validate(text):
-    # Type and length: the exact measured entry, inside the 1-240 gate.
+    # Type first: the entry must be text, not bytes or anything else.
     if not isinstance(text, str):
         raise ValueError("entry must be a string")
+
+    # Exact measured length, and inside the official 1-240 gate.
     if len(text) != EXPECTED_LENGTH:
-        raise ValueError("entry must be exactly 125 characters")
+        raise ValueError("entry must be exactly 94 characters")
     if not 1 <= len(text) <= 240:
         raise ValueError("entry must be between 1 and 240 characters")
 
-    # UTF-8 round-trip: what gets written must read back unchanged.
+    # UTF-8 round trip: what gets written must read back unchanged.
     if text.encode("utf-8").decode("utf-8") != text:
         raise ValueError("entry must survive a UTF-8 round trip")
 
-    # One line: real content, and no newline or carriage return.
+    # One line with real content: no newline, no carriage return,
+    # and not merely whitespace.
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
     if chr(10) in text or chr(13) in text:
         raise ValueError("entry must be a single line")
 
-    # Control characters: checked by code point via ord(), so no
-    # escape sequences are needed anywhere in this file.
+    # Control characters are checked by code point through ord(),
+    # so this file needs no escape sequences anywhere.
     if any(ord(char) < 32 or ord(char) == 127 for char in text):
         raise ValueError("entry must not contain control characters")
 
-    # Single sentence ending: one closing period, nothing after it.
+    # One sentence, cleanly closed: a final period, nothing after it.
     if not text.endswith("."):
         raise ValueError("entry must end with a period")
     return text
